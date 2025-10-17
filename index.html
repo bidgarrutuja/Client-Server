@@ -1,0 +1,43 @@
+<!-- backend/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stripe Payment Practice</title>
+</head>
+<body>
+  <h2>Pay Rs.50 using Stripe</h2>
+  <button id="paybtn">Payment</button>
+
+  <script src="https://js.stripe.com/v3/"></script>
+  <script>
+    // Use fetch to create a checkout session and then redirect
+    const payBtn = document.getElementById('paybtn');
+    payBtn.addEventListener('click', async () => {
+      payBtn.disabled = true;
+      try {
+        const res = await fetch('http://localhost:4242/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}) // optional body if you want to pass line-item data
+        });
+
+        const data = await res.json();
+        if (data && data.url) {
+          window.location.href = data.url;
+          return;
+        }
+
+        console.error('Unexpected create-checkout-session response:', data);
+        alert('Failed to create session');
+      } catch (err) {
+        console.error('Request failed:', err);
+        alert('Request failed — see console for details');
+      } finally {
+        payBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
